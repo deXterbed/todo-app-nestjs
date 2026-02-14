@@ -1,17 +1,21 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Todo } from './todo.model';
+import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class TodosService {
-  private todos: Todo[] = [];
-  private nextId = 1;
+  constructor(private prisma: PrismaService) {}
 
-  findAll(): Todo[] {
-    return this.todos;
+  findAll() {
+    return this.prisma.todo.findMany({
+      orderBy: { id: 'desc' },
+    });
   }
 
-  findOne(id: number): Todo {
-    const todo = this.todos.find((t) => t.id === id);
+  async findOne(id: number) {
+    const todo = await this.prisma.todo.findUnique({
+      where: { id },
+    });
 
     if (!todo) {
       throw new NotFoundException('Todo not found');
@@ -20,32 +24,28 @@ export class TodosService {
     return todo;
   }
 
-  create(title: string): Todo {
-    const todo: Todo = {
-      id: this.nextId++,
-      title,
-      completed: false,
-    };
-
-    this.todos.push(todo);
-    return todo;
+  create(title: string) {
+    return this.prisma.todo.create({
+      data: {
+        title,
+      },
+    });
   }
 
-  update(id: number, data: Partial<Omit<Todo, 'id'>>): Todo {
-    const todo = this.findOne(id);
-
-    Object.assign(todo, data);
-
-    return todo;
+  update(id: number, data: Prisma.TodoUpdateInput) {
+    return this.prisma.todo.update({
+      where: { id },
+      data,
+    });
   }
 
-  remove(id: number): void {
-    const index = this.todos.findIndex((t) => t.id === id);
-
-    if (index === -1) {
+  async remove(id: number) {
+    try {
+      await this.prisma.todo.delete({
+        where: { id },
+      });
+    } catch {
       throw new NotFoundException('Todo not found');
     }
-
-    this.todos.splice(index, 1);
   }
 }
