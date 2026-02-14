@@ -1,5 +1,16 @@
-import { Controller, Get, Post, Body } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  ParseIntPipe,
+  Delete,
+} from '@nestjs/common';
 import { TodosService } from './todos.service';
+import { CreateTodoDto } from './dto/create-todo.dto';
+import { UpdateTodoDto } from './dto/update-todo.dto';
 
 @Controller('todos')
 export class TodosController {
@@ -10,8 +21,27 @@ export class TodosController {
     return this.todosService.findAll();
   }
 
+  @Get(':id')
+  getOne(@Param('id', ParseIntPipe) id: number) {
+    return this.todosService.findOne(id);
+  }
+
   @Post()
-  create(@Body('title') title: string) {
-    return this.todosService.create(title);
+  create(@Body() dto: CreateTodoDto) {
+    return this.todosService.create(dto.title);
+  }
+
+  @Patch(':id')
+  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateTodoDto) {
+    return this.todosService.update(id, dto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    this.todosService.remove(id);
+
+    return {
+      success: true,
+    };
   }
 }
