@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { Logger } from 'nestjs-pino';
 
 @Injectable()
 export class TodosService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private logger: Logger,
+  ) {}
 
   findAll() {
     return this.prisma.todo.findMany({
@@ -25,6 +29,8 @@ export class TodosService {
   }
 
   create(title: string) {
+    this.logger.log({ title }, 'Creating todo');
+
     return this.prisma.todo.create({
       data: {
         title,
